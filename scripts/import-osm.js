@@ -66,13 +66,13 @@ function classifyType(tags) {
   const building = (tags.building || '').toLowerCase();
   const pow = (tags.place_of_worship || '').toLowerCase();
 
-  if (/katedral|catedral|cathedral/.test(t) || building === 'cathedral') return 'Katedral';
+  if (/kat[h]?edral|cathedral|catedral/.test(t) || building === 'cathedral') return 'Katedral';
   if (/\bseminari\b|seminary|seminarium/.test(t)) return 'Seminari';
   if (/\b(biara|pertapaan|susteran|frateran|bruderan|novisiat|kesusteran)\b/.test(t)
       || /rumah retret|rumah doa|pastoran|komunitas religius/.test(t)) return 'Biara';
   if (pow === 'lourdes_grotto'
       || /\b(gua|goa)\s+maria\b|taman doa|gua bunda|gua kerahiman/.test(t)) return 'Kapel';
-  if (/\bkapel\b|\bkapela\b/.test(t) || building === 'chapel') return 'Kapel';
+  if (/\bkapel\b|\bkapela\b|\bchapel\b/.test(t) || building === 'chapel') return 'Kapel';
   if (/\bstasi\b/.test(t)) return 'Stasi';
   return guessType(name); // Paroki untuk sisanya
 }
