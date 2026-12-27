@@ -223,10 +223,22 @@ console.log('Imported', rows.length);
 Overpass API. Cocok untuk menambah **ratusan titik sekaligus** (terutama
 NTT/Flores, Minahasa, dan kota-kota besar yang padat di OSM).
 
+Snapshot siap pakai sudah ada di repo: **`data/osm-katolik.geojson`**
+(±1.250 fitur). Jadi langkah tercepat cukup:
+
+```bash
+node scripts/import-osm.js data/osm-katolik.geojson --dry-run
+node scripts/import-osm.js data/osm-katolik.geojson
+```
+
+Skrip menerima **dua format**: Overpass JSON (punya field `elements`) dan
+GeoJSON hasil overpass-turbo (punya field `features`). Untuk menyegarkan
+snapshot, ulangi langkah di bawah.
+
 ### 1. Ambil datanya
 
-Buka https://overpass-turbo.eu, jalankan query ini, lalu **Export → raw data
-(.json)**:
+Buka https://overpass-turbo.eu, jalankan query ini, lalu **Export → data**
+(pilih **GeoJSON** atau **raw OSM data / .json**):
 
 ```overpassql
 [out:json][timeout:180];
@@ -239,12 +251,12 @@ area["ISO3166-1"="ID"][admin_level=2]->.id;
 out center tags;
 ```
 
-Simpan hasilnya, mis. ke `data/osm-katolik.json`.
+Simpan hasilnya menimpa `data/osm-katolik.geojson` (nama lain juga boleh).
 
 ### 2. Lihat tally dulu (tanpa menulis DB)
 
 ```bash
-node scripts/import-osm.js data/osm-katolik.json --dry-run
+node scripts/import-osm.js data/osm-katolik.geojson --dry-run
 ```
 
 Menampilkan: jumlah per tipe, berapa fitur dibuang (tanpa koordinat / tanpa
@@ -254,9 +266,9 @@ duplikat (ganda di dalam file + yang sudah ada di DB).
 ### 3. Impor
 
 ```bash
-node scripts/import-osm.js data/osm-katolik.json          # semua
-node scripts/import-osm.js data/osm-katolik.json --limit=50   # uji 50 dulu
-# atau: npm run import:osm -- data/osm-katolik.json
+node scripts/import-osm.js data/osm-katolik.geojson          # semua
+node scripts/import-osm.js data/osm-katolik.geojson --limit=50   # uji 50 dulu
+# atau: npm run import:osm -- data/osm-katolik.geojson
 ```
 
 ### Yang perlu diketahui

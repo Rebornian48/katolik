@@ -18,9 +18,12 @@
  *
  * Simpan hasilnya ke sebuah file, lalu:
  *
- *   node scripts/import-osm.js data/osm-katolik.json --dry-run   # lihat tally, tanpa menulis DB
- *   node scripts/import-osm.js data/osm-katolik.json             # impor beneran
- *   node scripts/import-osm.js data/osm-katolik.json --limit=50  # uji 50 fitur pertama
+ *   node scripts/import-osm.js data/osm-katolik.geojson --dry-run   # lihat tally, tanpa menulis DB
+ *   node scripts/import-osm.js data/osm-katolik.geojson             # impor beneran
+ *   node scripts/import-osm.js data/osm-katolik.geojson --limit=50  # uji 50 fitur pertama
+ *
+ * Menerima dua format: Overpass JSON (field "elements") dan GeoJSON hasil
+ * overpass-turbo "Export > data > GeoJSON" (field "features").
  *
  * Impor bersifat idempoten: setiap baris dapat `source_url` OSM, dan
  * `upsertLocation` mendedup berdasarkan source_url / nama+koordinat / kemiripan
@@ -75,6 +78,40 @@ function classifyType(tags) {
   if (/\bkapel\b|\bkapela\b|\bchapel\b/.test(t) || building === 'chapel') return 'Kapel';
   if (/\bstasi\b/.test(t)) return 'Stasi';
   return guessType(name); // Paroki untuk sisanya
+}
+
+// ---------------------------------------------------------------------------
+// GeoJSON (ekspor overpass-turbo "Export > data > GeoJSON") -> bentuk elemen
+// Overpass {type,id,lat,lon,tags} supaya normalize() tak perlu diubah.
+// ---------------------------------------------------------------------------
+function flattenCoords(c, out = []) {
+  if (typeof c[0] === 'number') out.push(c);
+  else for (const x of c) flattenCoords(x, out);
+  return out;
+}
+
+function geojsonToElements(features) {
+  return features.map((f) => {
+    const props = f.properties || {};
+    const ref = String(f.id || props['@id'] || '');
+    const [type, id] = ref.includes('/') ? ref.split('/') : ['node', ref];
+
+    const g = f.geometry || {};
+    let lat, lon;
+    if (Array.isArray(g.coordinates)) {
+      if (g.type === 'Point') [lon, lat] = g.coordinates;
+      else {
+        // way/relation tanpa center: pakai rata-rata semua titik sebagai pusat
+        const pts = flattenCoords(g.coordinates);
+        lon = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+        lat = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+      }
+    }
+
+    const tags = {};
+    for (const [k, v] of Object.entries(props)) if (!k.startsWith('@')) tags[k] = v;
+    return { type, id, lat, lon, tags };
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -226,9 +263,12 @@ function main() {
     process.exit(1);
   }
 
-  const elements = Array.isArray(data) ? data : data.elements;
-  if (!Array.isArray(elements)) {
-    console.error('Format tidak dikenali: butuh objek Overpass dengan field "elements" (atau array elemen).');
+  let elements;
+  if (Array.isArray(data)) elements = data;                       // array elemen langsung
+  else if (Array.isArray(data.elements)) elements = data.elements; // Overpass JSON
+  else if (Array.isArray(data.features)) elements = geojsonToElements(data.features); // GeoJSON
+  else {
+    console.error('Format tidak dikenali: butuh Overpass JSON (field "elements") atau GeoJSON (field "features").');
     process.exit(1);
   }
 
