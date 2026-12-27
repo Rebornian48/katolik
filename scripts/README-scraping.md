@@ -8,6 +8,11 @@ Tiga skrip scraper disediakan untuk menambahkan data dari sumber publik:
 | `scrape-ekatolik.js` | https://ekatolik.com/jadwal-misa | nama, alamat, telepon, jadwal misa | ~500 gereja |
 | `scrape-imankatolik.js` | https://www.imankatolik.or.id/jadwalmisa.html | nama, keuskupan, jadwal misa (tanpa alamat) | ~1.170 paroki |
 
+Selain scraper, ada **importer OpenStreetMap** (`import-osm.js`) yang berbeda
+sifatnya: ia membaca file JSON hasil Overpass API, bukan meng-crawl situs, dan
+tiap fitur sudah berkoordinat sehingga **tanpa geocoding dan tanpa antrian**.
+Lihat bagian [Import dari OpenStreetMap](#import-dari-openstreetmap) di bawah.
+
 Selector ketiga skrip sudah disesuaikan dengan struktur situs per Oktober 2026.
 Penjelasan struktur tiap situs ada di komentar paling atas masing-masing skrip.
 Kalau suatu saat hasilnya 0, kemungkinan situs sumber berubah. Lihat bagian
@@ -211,3 +216,62 @@ tx(rows);
 console.log('Imported', rows.length);
 "
 ```
+
+## Import dari OpenStreetMap
+
+`scripts/import-osm.js` memasukkan gereja Katolik dari OpenStreetMap lewat
+Overpass API. Cocok untuk menambah **ratusan titik sekaligus** (terutama
+NTT/Flores, Minahasa, dan kota-kota besar yang padat di OSM).
+
+### 1. Ambil datanya
+
+Buka https://overpass-turbo.eu, jalankan query ini, lalu **Export → raw data
+(.json)**:
+
+```overpassql
+[out:json][timeout:180];
+area["ISO3166-1"="ID"][admin_level=2]->.id;
+(
+  nwr["amenity"="place_of_worship"]["denomination"~"catholic"](area.id);
+  nwr["amenity"="place_of_worship"]["religion"="christian"]
+     ["name"~"[Kk]atolik|[Kk]atholik|[Kk]hatolik|Paroki|Stasi|Katedral|Kapel|Kapela"](area.id);
+);
+out center tags;
+```
+
+Simpan hasilnya, mis. ke `data/osm-katolik.json`.
+
+### 2. Lihat tally dulu (tanpa menulis DB)
+
+```bash
+node scripts/import-osm.js data/osm-katolik.json --dry-run
+```
+
+Menampilkan: jumlah per tipe, berapa fitur dibuang (tanpa koordinat / tanpa
+nama / non-Katolik), berapa yang punya jadwal misa & alamat, dan perkiraan
+duplikat (ganda di dalam file + yang sudah ada di DB).
+
+### 3. Impor
+
+```bash
+node scripts/import-osm.js data/osm-katolik.json          # semua
+node scripts/import-osm.js data/osm-katolik.json --limit=50   # uji 50 dulu
+# atau: npm run import:osm -- data/osm-katolik.json
+```
+
+### Yang perlu diketahui
+
+- **Idempoten.** Tiap baris diberi `source_url` OSM; menjalankan ulang hanya
+  meng-update, tidak menggandakan. Dedup juga lewat kemiripan nama ≤1 km, jadi
+  aman terhadap 84 seed kurasi — nilai hasil edit admin **tidak tertimpa**
+  (hanya field kosong yang diisi).
+- **Klasifikasi tipe dari nama**, bukan dari tag `denomination` OSM (yang
+  sering salah: ada entri Katolik ber-tag `protestant`/`mormon`/`jewish`).
+  Gua Maria / Taman Doa dipetakan ke **Kapel**, rumah retret / pastoran /
+  susteran ke **Biara**.
+- **Non-Katolik yang salah tag `denomination=catholic`** (GKI, GPIB, HKBP,
+  Pantekosta, dll.) dibuang berdasarkan nama. Daftarnya di konstanta
+  `NON_CATHOLIC` dalam skrip — tambah bila ketemu kasus baru.
+- **Keuskupan & provinsi kosong.** OSM tidak membawa info keuskupan, dan
+  `addr:province` jarang ada, jadi kolom `diocese`/`province` umumnya `NULL`.
+  Isi belakangan lewat admin, atau lengkapi terpisah.
