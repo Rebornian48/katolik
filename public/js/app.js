@@ -2,14 +2,15 @@
    Peta Paroki - App utama (dengan radius search)
    ===================================================== */
 
+// Warna kategori selaras dengan token peta di /css/tokens.css (design.md).
 const typeConfig = {
-  Paroki:    { color: "#2563eb", icon: "⛪" },
-  Stasi:     { color: "#059669", icon: "🏠" },
-  Seminari:  { color: "#7c3aed", icon: "🎓" },
-  Sekolah:   { color: "#d97706", icon: "📚" },
-  Katedral:  { color: "#dc2626", icon: "⛪" },
-  Kapel:     { color: "#f59e0b", icon: "🕯️" },
-  Biara:     { color: "#6366f1", icon: "🏛️" }
+  Paroki:    { color: "#1E3A5F", icon: "⛪" },  // Biru Marian
+  Stasi:     { color: "#3E6E99", icon: "🏠" },  // biru marian muda
+  Seminari:  { color: "#6D5BA6", icon: "🎓" },  // ungu liturgi lembut
+  Sekolah:   { color: "#B08968", icon: "📚" },  // cokelat muda
+  Katedral:  { color: "#C59B27", icon: "⛪" },  // Emas Liturgi
+  Kapel:     { color: "#6FA0C0", icon: "🕯️" },  // biru lembut
+  Biara:     { color: "#92400E", icon: "🏛️" }   // cokelat hangat
 };
 
 // State
@@ -58,7 +59,7 @@ L.control.layers({
 
 // ---------- Marker & popup ----------
 function createIcon(type) {
-  const c = typeConfig[type]?.color || '#2563eb';
+  const c = typeConfig[type]?.color || '#1E3A5F';
   return L.divIcon({
     className: '',
     html: `<div style="width:28px;height:28px;border-radius:50%;background:${c};border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:13px">${typeConfig[type]?.icon || '⛪'}</div>`,
@@ -261,14 +262,14 @@ async function runNearbyQuery() {
   userMarker = L.marker([userLocation.lat, userLocation.lng], {
     icon: L.divIcon({
       className: '',
-      html: `<div style="width:20px;height:20px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 4px rgba(37,99,235,0.3);animation:pulse 2s infinite"></div>`,
+      html: `<div style="width:20px;height:20px;border-radius:50%;background:#C59B27;border:3px solid #fff;box-shadow:0 0 0 4px rgba(197,155,39,0.35);animation:pulse 2s infinite"></div>`,
       iconSize: [20, 20], iconAnchor: [10, 10],
     }),
   }).addTo(map).bindPopup('📍 Lokasi Anda');
 
   radiusCircle = L.circle([userLocation.lat, userLocation.lng], {
     radius: radiusKm * 1000,
-    color: '#2563eb', weight: 2, fillColor: '#2563eb', fillOpacity: 0.05,
+    color: '#1E3A5F', weight: 2, fillColor: '#1E3A5F', fillOpacity: 0.05,
   }).addTo(map);
 
   // Fit

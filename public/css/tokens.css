@@ -1,0 +1,91 @@
+/* =====================================================
+   Design Tokens — Platform Katolik Indonesia
+   Sumber tunggal palet & tipografi (lihat design.md).
+   Ditautkan sebelum stylesheet halaman di setiap <head>.
+   ===================================================== */
+
+:root {
+  /* ---- Brand ---- */
+  --navy: #1E3A5F;          /* Biru Marian — Primary */
+  --navy-hover: #2A5080;
+  --gold: #C59B27;          /* Emas Liturgi — Secondary */
+  --gold-soft: #E4C871;
+
+  /* ---- Netral ---- */
+  --bg: #FAF9F6;            /* Putih Gading / Warm Cream */
+  --surface: #FFFFFF;       /* Putih Bersih */
+  --surface-2: #F3F1EA;     /* Permukaan hangat sekunder */
+  --text: #1F2937;          /* Text Primary */
+  --text-secondary: #6B7280;/* Text Secondary */
+  --border: #E5E7EB;        /* Border / Divider */
+  --shadow: rgba(30, 58, 95, 0.10);
+
+  /* ---- Alias semantik yang dipakai komponen ---- */
+  --accent: var(--navy);
+  --accent-hover: var(--navy-hover);
+  --danger: #DC2626;        /* status jadwal berubah/khusus */
+  --success: #15803D;       /* status hijau sukses */
+
+  /* ---- Warna kategori peta (design.md) ---- */
+  --marker-parish:   #1E3A5F; /* Paroki — Biru Marian */
+  --marker-stasi:    #3E6E99; /* Stasi — biru marian muda */
+  --marker-kapel:    #6FA0C0; /* Kapel — biru lembut */
+  --marker-katedral: #C59B27; /* Katedral — Emas Liturgi */
+  --marker-gua:      #0D9488; /* Gua Maria — Teal/Toska */
+  --marker-biara:    #92400E; /* Biara / Rumah Retret — Cokelat */
+  --marker-seminary: #6D5BA6; /* Seminari — ungu liturgi lembut */
+  --marker-school:   #B08968; /* Sekolah — cokelat muda */
+
+  /* ---- Bentuk & ukuran ---- */
+  --card-radius: 14px;
+  --sidebar-width: 400px;     /* design.md: 400–440px */
+
+  /* ---- Tipografi ---- */
+  --font-heading: 'Merriweather', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* ---- Dark mode: tetap sakral & hangat, kontras cukup ---- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15181C;
+    --surface: #1E232A;
+    --surface-2: #272D35;
+    --text: #ECEAE3;
+    --text-secondary: #9AA3AE;
+    --border: #333A43;
+    --shadow: rgba(0, 0, 0, 0.40);
+    --accent: #7FB0CE;        /* biru marian terang agar terbaca */
+    --accent-hover: #9CC4DC;
+    --gold: #D9B24A;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15181C;
+  --surface: #1E232A;
+  --surface-2: #272D35;
+  --text: #ECEAE3;
+  --text-secondary: #9AA3AE;
+  --border: #333A43;
+  --shadow: rgba(0, 0, 0, 0.40);
+  --accent: #7FB0CE;
+  --accent-hover: #9CC4DC;
+  --gold: #D9B24A;
+}
+
+/* ---- Tipografi dasar (berlaku lintas halaman) ---- */
+html, body {
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3,
+.home-header h1,
+.sidebar-header h1,
+.location-item .name,
+.menu-label,
+.popup-card h3,
+.auth-header h1 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.01em;
+}
