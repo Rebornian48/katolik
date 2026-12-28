@@ -19,7 +19,7 @@ const { requireApiAuth } = require('../middleware/auth');
 
 const router = express.Router();
 
-const VALID_TYPES = ['Paroki', 'Stasi', 'Seminari', 'Sekolah', 'Katedral', 'Kapel', 'Biara'];
+const VALID_TYPES = ['Paroki', 'Stasi', 'Seminari', 'Sekolah', 'Katedral', 'Kapel', 'Biara', 'Ziarah'];
 
 // ---------- Helpers ----------
 function sanitizeLocationPayload(body) {

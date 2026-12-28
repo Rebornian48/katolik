@@ -10,7 +10,8 @@ const typeConfig = {
   Sekolah:   { color: "#B08968", icon: "📚" },  // cokelat muda
   Katedral:  { color: "#C59B27", icon: "⛪" },  // Emas Liturgi
   Kapel:     { color: "#6FA0C0", icon: "🕯️" },  // biru lembut
-  Biara:     { color: "#92400E", icon: "🏛️" }   // cokelat hangat
+  Biara:     { color: "#92400E", icon: "🏛️" },  // cokelat hangat
+  Ziarah:    { color: "#0D9488", icon: "🙏" }    // teal — Gua Maria / tempat ziarah
 };
 
 // State
