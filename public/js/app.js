@@ -62,9 +62,11 @@ L.control.layers({
 // Ikon cluster selaras palet design.md (Biru Marian / Emas Liturgi).
 function clusterIcon(cl) {
   const n = cl.getChildCount();
-  let cls = 'sm', dim = 36;
-  if (n >= 100) { cls = 'lg'; dim = 52; }
-  else if (n >= 25) { cls = 'md'; dim = 44; }
+  // 4 tingkat ukuran berdasarkan jumlah lokasi.
+  let cls = 'xs', dim = 32;
+  if (n >= 200)     { cls = 'lg'; dim = 54; }
+  else if (n >= 50) { cls = 'md'; dim = 46; }
+  else if (n >= 10) { cls = 'sm'; dim = 38; }
   return L.divIcon({
     html: `<div class="cluster-bubble cluster-${cls}"><span>${n}</span></div>`,
     className: 'marker-cluster-brand',
@@ -75,7 +77,9 @@ function clusterIcon(cl) {
 const cluster = L.markerClusterGroup({
   chunkedLoading: true,        // render bertahap agar UI tak nge-freeze saat ribuan marker
   showCoverageOnHover: false,  // jangan tampilkan poligon cakupan saat hover
-  maxClusterRadius: 55,
+  // Radius mengecil saat zoom membesar: makin dekat, cluster makin cepat pecah.
+  maxClusterRadius: (zoom) => (zoom <= 6 ? 60 : zoom <= 10 ? 45 : 35),
+  disableClusteringAtZoom: 16, // zoom >= 16 (level kota): selalu marker satuan
   spiderfyOnMaxZoom: true,
   iconCreateFunction: clusterIcon,
 });
