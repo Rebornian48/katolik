@@ -536,11 +536,13 @@ body {
   font-size: 13px;
   font-family: var(--font-body, system-ui, sans-serif);
   border: 3px solid rgba(255, 255, 255, 0.95);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
   transition: transform 0.15s ease;
 }
 .cluster-bubble span { line-height: 1; }
-.cluster-bubble.cluster-sm { background: #3E6E99; font-size: 13px; }  /* biru marian muda */
-.cluster-bubble.cluster-md { background: #1E3A5F; font-size: 14px; }  /* Biru Marian */
-.cluster-bubble.cluster-lg { background: #C59B27; font-size: 15px; }  /* Emas Liturgi */
+/* 4 tingkat: makin banyak lokasi, makin menonjol (biru muda -> Emas Liturgi),
+   dengan cincin halo transparan berwarna senada. */
+.cluster-bubble.cluster-xs { background: #6FA0C0; font-size: 12px; box-shadow: 0 0 0 5px rgba(111, 160, 192, 0.30), 0 2px 10px rgba(0, 0, 0, 0.30); }
+.cluster-bubble.cluster-sm { background: #3E6E99; font-size: 13px; box-shadow: 0 0 0 6px rgba(62, 110, 153, 0.30), 0 2px 10px rgba(0, 0, 0, 0.32); }
+.cluster-bubble.cluster-md { background: #1E3A5F; font-size: 14px; box-shadow: 0 0 0 7px rgba(30, 58, 95, 0.28), 0 3px 12px rgba(0, 0, 0, 0.35); }
+.cluster-bubble.cluster-lg { background: #C59B27; font-size: 15px; box-shadow: 0 0 0 8px rgba(197, 155, 39, 0.32), 0 3px 14px rgba(0, 0, 0, 0.38); }
 .marker-cluster-brand:hover .cluster-bubble { transform: scale(1.08); }
