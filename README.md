@@ -316,7 +316,7 @@ console.log('OK');
 ## Tech Stack
 
 - **Backend:** Node.js 20+, Express 4, better-sqlite3, bcryptjs, express-session
-- **Frontend:** Vanilla JS, Leaflet 1.9.4
+- **Frontend:** Vanilla JS, Leaflet 1.9.4 + Leaflet.markercluster 1.5.3 (clustering marker)
 - **DB:** SQLite (WAL mode, custom `haversine()` SQL function)
 - **Scraping:** node-fetch, cheerio
 

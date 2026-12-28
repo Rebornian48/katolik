@@ -58,6 +58,29 @@ L.control.layers({
   "🛰️ Esri Satelit":    esriSat,
 }, null, { position: 'topright', collapsed: true }).addTo(map);
 
+// ---------- Marker clustering ----------
+// Ikon cluster selaras palet design.md (Biru Marian / Emas Liturgi).
+function clusterIcon(cl) {
+  const n = cl.getChildCount();
+  let cls = 'sm', dim = 36;
+  if (n >= 100) { cls = 'lg'; dim = 52; }
+  else if (n >= 25) { cls = 'md'; dim = 44; }
+  return L.divIcon({
+    html: `<div class="cluster-bubble cluster-${cls}"><span>${n}</span></div>`,
+    className: 'marker-cluster-brand',
+    iconSize: [dim, dim],
+  });
+}
+
+const cluster = L.markerClusterGroup({
+  chunkedLoading: true,        // render bertahap agar UI tak nge-freeze saat ribuan marker
+  showCoverageOnHover: false,  // jangan tampilkan poligon cakupan saat hover
+  maxClusterRadius: 55,
+  spiderfyOnMaxZoom: true,
+  iconCreateFunction: clusterIcon,
+});
+map.addLayer(cluster);
+
 // ---------- Marker & popup ----------
 function createIcon(type) {
   const c = typeConfig[type]?.color || '#1E3A5F';
@@ -142,14 +165,14 @@ function renderList() {
   countEl.textContent = `Menampilkan ${filteredLocations.length} dari ${allLocations.length} lokasi`;
   listEl.innerHTML = '';
 
-  // Show/hide markers
-  const shownIds = new Set(filteredLocations.map(l => l.id));
-  allLocations.forEach(loc => {
+  // Tampilkan hanya marker yang lolos filter, lewat cluster (bulk = cepat).
+  cluster.clearLayers();
+  const visibleMarkers = [];
+  filteredLocations.forEach(loc => {
     const m = markers[loc.id];
-    if (!m) return;
-    if (shownIds.has(loc.id)) m.addTo(map);
-    else map.removeLayer(m);
+    if (m) visibleMarkers.push(m);
   });
+  cluster.addLayers(visibleMarkers);
 
   filteredLocations.slice(0, 500).forEach(loc => {
     const cfg = typeConfig[loc.type] || typeConfig.Paroki;
@@ -168,8 +191,14 @@ function renderList() {
     `;
     item.onclick = () => {
       activeItem = loc.id;
-      map.flyTo([loc.lat, loc.lng], 15, { duration: 0.8 });
-      if (markers[loc.id]) markers[loc.id].openPopup();
+      const m = markers[loc.id];
+      if (m && cluster.hasLayer(m)) {
+        // Perbesar sampai marker keluar dari cluster, lalu buka popup.
+        cluster.zoomToShowLayer(m, () => m.openPopup());
+      } else {
+        map.flyTo([loc.lat, loc.lng], 15, { duration: 0.8 });
+        if (m) m.openPopup();
+      }
       renderList();
       if (window.innerWidth <= 768) sidebar.classList.remove('open');
     };
@@ -252,7 +281,7 @@ async function runNearbyQuery() {
   allLocations = data.data;
 
   // Remove old markers not in result
-  Object.keys(markers).forEach(id => { map.removeLayer(markers[id]); });
+  cluster.clearLayers();
   Object.keys(markers).forEach(id => delete markers[id]);
   allLocations.forEach(loc => addMarker(loc));
 
@@ -303,7 +332,7 @@ async function loadAllLocations() {
     allLocations = data.data;
 
     // Reset markers
-    Object.keys(markers).forEach(id => map.removeLayer(markers[id]));
+    cluster.clearLayers();
     Object.keys(markers).forEach(id => delete markers[id]);
     allLocations.forEach(loc => addMarker(loc));
 
