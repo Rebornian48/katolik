@@ -208,9 +208,20 @@ Set di panel Node.js:
 
 Database SQLite disimpan di `db/peta-paroki.sqlite`. Pastikan folder `db/` **writable** oleh proses Node. Di Hostinger biasanya sudah OK secara default.
 
+> ⚠️ **Penting untuk auto-deploy (Hostinger Git / struktur `hbuilds/current`):**
+> Kalau deploy dilakukan otomatis dari GitHub, setiap deploy membuat folder build
+> baru (`hbuilds/versions/<id>` lalu `current` dipindah ke situ). Database **tidak
+> boleh** disimpan di dalam folder build, karena akan hilang setiap kali ada push.
+> Simpan DB di lokasi **permanen di luar folder build** dan tunjuk lewat env
+> `DB_PATH`. Contoh setup produksi saat ini:
+> ```
+> DB_PATH = /home/<user>/data/peta-paroki.sqlite
+> ```
+> Set `DB_PATH` di hPanel → Advanced → Node.js → Environment Variables.
+
 Untuk **backup database**, cukup download file `.sqlite` via File Manager atau SSH:
 ```bash
-scp -P 65002 user@server.hostinger.com:~/domains/xxx/public_html/db/peta-paroki.sqlite ./backup.sqlite
+scp -P 65002 user@server.hostinger.com:~/data/peta-paroki.sqlite ./backup.sqlite
 ```
 
 ## Perawatan
@@ -224,6 +235,46 @@ cp db/peta-paroki.sqlite db/backup-$(date +%Y%m%d).sqlite
 # Restore: replace file .sqlite (server harus stopped/restart)
 cp db/backup-20260929.sqlite db/peta-paroki.sqlite
 ```
+
+### Update Data di Live (Produksi)
+
+Kode (tampilan, script) ter-deploy otomatis dari GitHub `main`, tapi **data**
+(impor CSV, migrasi, pembersihan) harus dijalankan **manual lewat SSH** karena
+tidak otomatis. Database sudah permanen di `DB_PATH` sehingga aman di-update
+kapan pun tanpa terhapus oleh deploy.
+
+Langkah di terminal SSH Hostinger (hPanel → Advanced → SSH Access → Browser terminal):
+
+```bash
+# 1. Masuk ke folder app yang aktif + pakai Node yang sama dengan app (v24)
+cd ~/domains/<domain>/hbuilds/current/nodejs
+export PATH=/opt/alt/alt-nodejs24/root/bin:$PATH
+export DB_PATH=/home/<user>/data/peta-paroki.sqlite
+
+# 2. (sekali) pastikan lingkungan siap
+node -v                                             # harus v24.x
+node -e "require('better-sqlite3'); console.log('ok')"
+
+# 3. Backup database dulu (wajib)
+cp "$DB_PATH" ~/data/peta-paroki.backup-$(date +%Y%m%d-%H%M).sqlite
+
+# 4. Migrasi + impor + bersihkan non-Indonesia
+npm run migrate:ziarah          # idempoten, aman diulang
+npm run import:gabungan         # upsert: hanya nambah & isi field kosong (editan admin aman)
+npm run data:clean-foreign      # buang titik Timor-Leste bila ada
+
+# 5. Verifikasi + restart app (Passenger)
+curl -s https://<domain>/health ; echo            # cek jumlah "locations"
+mkdir -p tmp && touch tmp/restart.txt
+```
+
+Catatan:
+- Impor **tidak menghapus** data lama / editan admin — hanya menambah & mengisi
+  field yang masih kosong (lihat `upsertLocation`).
+- `export DB_PATH=...` menunjuk ke DB produksi yang permanen. **Tanpa** ini,
+  script akan menulis ke `db/peta-paroki.sqlite` di folder build (ephemeral) dan
+  tidak berpengaruh ke website.
+- `tmp/restart.txt` memicu Passenger me-restart app pada request berikutnya.
 
 ### Reset Database
 
