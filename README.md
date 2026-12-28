@@ -133,6 +133,27 @@ node scripts/scrape-imankatolik.js
 
 **⚠️ Penting:** Skrip scraper berisi *selector CSS placeholder* karena struktur HTML setiap situs bisa berubah. Anda perlu mengunjungi situs sumber, inspect halaman, dan sesuaikan selector di file scraper agar sesuai. Lihat komentar `TODO:` di setiap file.
 
+## Import Data Gabungan (CSV)
+
+Untuk mengisi database langsung dengan dataset besar gereja Katolik se-Indonesia
+(gabungan sumber GCatholic + OpenStreetMap), tersedia file
+[`data/gereja-katolik-gabungan.csv`](data/gereja-katolik-gabungan.csv) (~2.500 baris)
+dan importer khusus:
+
+```bash
+npm run import:gabungan              # import dari file default di data/
+npm run import:gabungan -- --dry-run # lihat ringkasan dulu, tanpa menulis DB
+npm run import:gabungan -- lain.csv  # import dari file CSV lain
+```
+
+- Kolom `status` dipetakan ke tipe lokasi; shrine/tempat ziarah → tipe baru
+  **`Ziarah`** (Gua Maria, warna teal di peta).
+- Baris **dengan koordinat** masuk ke peta (dedup otomatis, hanya mengisi field
+  kosong sehingga editan admin tidak tertimpa); baris **tanpa koordinat** masuk ke
+  antrian `/admin/antrian` untuk ditentukan titiknya.
+- Importer otomatis menjalankan migrasi `migrate:ziarah` untuk database lama yang
+  belum mengenal tipe `Ziarah`. Bisa juga dijalankan manual: `npm run migrate:ziarah`.
+
 ## Deploy ke Hostinger Business Web Hosting
 
 ### Ringkasan Langkah

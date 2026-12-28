@@ -5,11 +5,11 @@
 PRAGMA journal_mode = WAL;
 PRAGMA foreign_keys = ON;
 
--- Tabel lokasi (paroki, stasi, seminari, sekolah, katedral, kapel)
+-- Tabel lokasi (paroki, stasi, seminari, sekolah, katedral, kapel, biara, ziarah)
 CREATE TABLE IF NOT EXISTS locations (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,
-  type TEXT NOT NULL CHECK(type IN ('Paroki', 'Stasi', 'Seminari', 'Sekolah', 'Katedral', 'Kapel', 'Biara')),
+  type TEXT NOT NULL CHECK(type IN ('Paroki', 'Stasi', 'Seminari', 'Sekolah', 'Katedral', 'Kapel', 'Biara', 'Ziarah')),
   pastor TEXT,
   address TEXT,
   city TEXT,
@@ -49,7 +49,7 @@ END;
 CREATE TABLE IF NOT EXISTS location_queue (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,
-  type TEXT NOT NULL DEFAULT 'Paroki' CHECK(type IN ('Paroki', 'Stasi', 'Seminari', 'Sekolah', 'Katedral', 'Kapel', 'Biara')),
+  type TEXT NOT NULL DEFAULT 'Paroki' CHECK(type IN ('Paroki', 'Stasi', 'Seminari', 'Sekolah', 'Katedral', 'Kapel', 'Biara', 'Ziarah')),
   pastor TEXT,
   address TEXT,
   city TEXT,
