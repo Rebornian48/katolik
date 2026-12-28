@@ -15,6 +15,7 @@
     "import:osm": "node scripts/import-osm.js",
     "import:gabungan": "node scripts/import-gabungan.js",
     "migrate:ziarah": "node scripts/migrate-add-ziarah.js",
+    "data:clean-foreign": "node scripts/remove-non-indonesia.js",
     "locations:export": "node scripts/locations-export.js",
     "locations:import": "node scripts/locations-import.js",
     "queue:import": "node scripts/queue-import.js"

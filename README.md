@@ -153,6 +153,18 @@ npm run import:gabungan -- lain.csv  # import dari file CSV lain
   antrian `/admin/antrian` untuk ditentukan titiknya.
 - Importer otomatis menjalankan migrasi `migrate:ziarah` untuk database lama yang
   belum mengenal tipe `Ziarah`. Bisa juga dijalankan manual: `npm run migrate:ziarah`.
+- **Hanya Indonesia:** titik di negara tetangga **Timor-Leste** (termasuk enclave
+  Oecusse & pulau Atauro) otomatis dilewati. Deteksinya memakai batas wilayah
+  [`data/timor-leste.geojson`](data/timor-leste.geojson) (Natural Earth 10m) plus
+  pengaman "tanpa keuskupan" di `scripts/lib/geo-filter.js`, sehingga gereja
+  perbatasan Indonesia (Keuskupan Atambua/Kupang) tetap aman.
+
+Kalau database lanjut sudah terlanjur memuat data Timor-Leste, bersihkan dengan:
+
+```bash
+npm run data:clean-foreign -- --dry-run   # lihat yang akan dihapus
+npm run data:clean-foreign                # hapus
+```
 
 ## Deploy ke Hostinger Business Web Hosting
 

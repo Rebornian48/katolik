@@ -20,6 +20,7 @@
 const fs = require('fs');
 const path = require('path');
 const { upsertLocation, addToQueue, guessType, db } = require('./lib/scraper-common');
+const { isNonIndonesia } = require('./lib/geo-filter');
 const { ensureZiarahType } = require('./migrate-add-ziarah');
 const { DB_PATH } = require('../db/db');
 
@@ -111,7 +112,7 @@ for (const need of ['name', 'status', 'lat', 'lng']) {
 
 const withCoords = [];
 const noCoords = [];
-const stats = { total: 0, skippedType: 0, skippedName: 0 };
+const stats = { total: 0, skippedType: 0, skippedName: 0, skippedForeign: 0 };
 
 for (let i = 1; i < table.length; i++) {
   const r = table[i];
@@ -143,6 +144,8 @@ for (let i = 1; i < table.length; i++) {
   };
 
   if (Number.isFinite(lat) && Number.isFinite(lng)) {
+    // Buang titik di negara tetangga (Timor-Leste) tanpa keuskupan Indonesia.
+    if (isNonIndonesia({ lat, lng, diocese: rec.diocese })) { stats.skippedForeign++; continue; }
     withCoords.push({ ...rec, lat, lng });
   } else {
     noCoords.push(rec);
@@ -157,7 +160,7 @@ console.log(`[import] Sumber   : ${path.relative(process.cwd(), csvPath)}`);
 console.log(`[import] Database : ${DB_PATH}`);
 console.log(`[import] Baris data: ${stats.total}`);
 console.log(`[import] Dengan koordinat: ${withCoords.length} | Tanpa koordinat (-> antrian): ${noCoords.length}`);
-console.log(`[import] Dilewati: ${stats.skippedName} tanpa nama, ${stats.skippedType} tipe non-gereja (mis. Future Church)`);
+console.log(`[import] Dilewati: ${stats.skippedName} tanpa nama, ${stats.skippedType} tipe non-gereja (mis. Future Church), ${stats.skippedForeign} di luar Indonesia (Timor-Leste)`);
 console.log('[import] Sebaran tipe:', Object.entries(typeTally).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}=${v}`).join('  '));
 
 if (dryRun) {
